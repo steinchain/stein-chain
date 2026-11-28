@@ -27,31 +27,39 @@ intends to give holders of those assets two things.
 ### 1.1 What Stein Chain can and cannot protect
 
 A separate chain cannot change how another chain checks signatures. Coins
-that stay on Bitcoin or Ethereum are protected by those chains' own rules and
-nothing Stein Chain does alters that. What Stein Chain can protect is an
-asset, or a claim on an asset, that is **held on Stein Chain**: every
-transfer of it then needs a post-quantum signature.
+that stay in an ordinary Bitcoin or Ethereum wallet are protected by those
+chains' own rules and nothing Stein Chain does alters that. What Stein Chain
+protects is an asset that is **wrapped**: locked on its own chain, and held
+on Stein Chain as a token whose every transfer needs a post-quantum
+signature.
 
-### 1.2 Bridged assets [planned]
+### 1.2 Wrapped assets [planned]
 
 A holder locks BTC or ETH on its own chain and receives the same amount as a
 token on Stein Chain. On Stein Chain that token moves, trades in pools and is
 held under ML-DSA or FN-DSA keys like any other. Redeeming burns the token
 and releases the original.
 
-- **What this protects:** who owns the bridged token, and every movement of
-  it, on Stein Chain.
-- **What it does not protect on its own:** the coins locked on the original
-  chain. They sit there under that chain's classical signatures, held by the
-  bridge. If those can be forged, the lock can be emptied whatever Stein
-  Chain records. Measures that reduce this (never reusing a lock address, so
-  its public key is not revealed until it is spent; moving the lock to
-  post-quantum keys as soon as the original chain offers them) are part of
-  the design work, not a solved problem.
-- **[decision]** Who operates the bridge, and how many parties must agree to
-  release funds. Bridges have been the largest single source of losses in
-  this industry; this part will be designed, reviewed and audited on its own
-  before it carries real value.
+- **The wrapped asset is protected from the day it is wrapped.** Who owns
+  it, and every movement of it, is decided by post-quantum signatures. An
+  attacker who can forge ECDSA cannot take it from its holder, as they could
+  take coins from a classical wallet whose public key is known.
+- **The originals behind it are locked on the other chain,** and how well
+  that lock holds depends on what that chain can check:
+  - **Ethereum.** The lock is a contract that releases ETH only when it
+    verifies a post-quantum signature from Stein Chain. No classical key
+    guards the locked ETH. What remains is Ethereum's own consensus, which is
+    Ethereum's to protect, and the gas cost of verifying such a signature in
+    a contract, which must be measured before this is promised.
+  - **Bitcoin.** Bitcoin has no way to check a post-quantum signature
+    today. The lock uses addresses that are never reused and reveal no public
+    key until they are spent, so the exposure is the short time a spend is in
+    flight. That is hardening, not full protection: locked BTC is fully
+    quantum-safe only when Bitcoin itself adopts post-quantum signatures.
+- **[decision]** Who must agree to a release, and who operates the bridge.
+  Bridges have been the largest single source of losses in this industry;
+  this part will be designed, reviewed and audited on its own before it
+  carries real value.
 
 ### 1.3 Quantum-safe custody [planned]
 
@@ -60,7 +68,7 @@ individuals who want more than one key between an attacker and their assets:
 M-of-N ML-DSA signers, proposals that others approve, and time locks before
 large movements. This is the STN-3 multisig standard in
 [CONTRACTS.md](CONTRACTS.md) §10. It applies to anything held on Stein Chain,
-bridged assets included.
+wrapped assets included.
 
 ---
 

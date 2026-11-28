@@ -11,7 +11,7 @@ The road to mainnet has six phases, and the order is fixed by what depends on wh
 1. **Operational hardening** of the devnet: backups, alerts, an upgrade rule, key rotation.
 2. **Consensus and a public testnet:** many validators, run by more than one operator, with final blocks in about 2 seconds.
 3. **Smart contracts** in WebAssembly, and the token, multisig and event standards on them.
-4. **Classic assets:** bridged BTC and ETH held under post-quantum keys, and multi-key custody.
+4. **Classic assets:** BTC and ETH wrapped and held on Stein Chain under post-quantum keys, with multi-key custody.
 5. **Agents with accounts:** spending limits for AI agents that validators enforce.
 6. **Audits and mainnet,** with a token sale timed to the launch.
 
@@ -140,29 +140,30 @@ Contracts are WebAssembly, and the design is written and its main decisions were
 
 ## Phase 4: classic assets
 
-Holders of BTC and ETH get two things on Stein Chain: a bridged form of the asset that moves under post-quantum signatures, and multi-key custody for it. Both are planned and neither is designed in detail ([PLANS.md](PLANS.md) §1).
+Holders of BTC and ETH wrap them: they lock the coins on their own chain and receive the same amount as a token on Stein Chain, which moves only under post-quantum signatures and can sit in multi-key custody. Both are planned and neither is designed in detail ([PLANS.md](PLANS.md) §1).
 
 **What it protects, stated exactly**
 
-|  | Protected by Stein Chain |
+|  | Protected |
 | --- | --- |
-| Coins that stay on Bitcoin or Ethereum | No. A separate chain cannot change how another chain checks signatures |
-| A bridged token held on Stein Chain | Yes. Ownership and every transfer need a post-quantum signature |
-| The coins a bridge locks on the original chain | Not by Stein Chain alone. They sit under that chain's classical signatures until that chain offers post-quantum keys |
+| The wrapped asset on Stein Chain | Yes. Ownership and every transfer need a post-quantum signature, so breaking ECDSA does not take it from its holder |
+| The ETH locked on Ethereum | By design, yes: the lock is a contract that releases only on a post-quantum signature from Stein Chain, so no classical key guards it. Ethereum's own consensus is outside anyone else's control, and the cost of checking such a signature in a contract has to be measured |
+| The BTC locked on Bitcoin | Partly. Bitcoin cannot check a post-quantum signature today. The lock uses addresses that are never reused and show no public key until they are spent, which leaves a short exposure at each spend. It is fully protected only when Bitcoin itself adds post-quantum signatures |
+| Coins that are not wrapped | No. A separate chain cannot change how another chain checks signatures |
 
-The third row is the hard problem, and the roadmap treats it as design work, not a solved one. Two measures reduce the exposure: never reusing a lock address, so its public key is not revealed until it is spent, and moving locked funds to post-quantum keys as soon as the original chain supports them.
+The wrapped asset is safe from the day it is wrapped. Protecting the originals behind it is the bridge's design problem, further along for Ethereum than for Bitcoin, and the roadmap treats it as design work, not a solved one.
 
 **Work**
 
 1. **Quantum-safe custody (STN-3).** M-of-N ML-DSA signers, proposals, time locks before large movements. It ships with contracts in phase 3 and is useful for any asset on Stein Chain, bridged or not.
-2. **Bridge design.** Who holds the locked coins, how many parties must agree to release them, how a faulty or dishonest party is detected and removed.
+2. **Bridge design.** The lock contract on Ethereum and the measured cost of checking a post-quantum signature in it; the lock on Bitcoin; who must agree to a release, and how a faulty or dishonest party is detected and removed.
 3. **Light clients** for Bitcoin and Ethereum inside Stein Chain, so deposits are verified by validators and not asserted by an operator.
 4. **A bridge on the testnet** with test assets, then an audit of its own.
 
 **Exit criteria**
 
 - A written threat model for the bridge, reviewed externally, that states what a quantum attacker and a dishonest operator can each do.
-- Test BTC and test ETH bridged in and redeemed on the public testnet.
+- Test BTC and test ETH wrapped and redeemed on the public testnet.
 - A separate external audit of the bridge before it holds real value.
 
 **Still to decide:** who operates the bridge and under what agreement, and whether the first version is a federation of signers or a design with less trust in operators. The specification still lists bridges as a non-goal for the first version, so it must be revised when this phase is designed.
@@ -242,7 +243,7 @@ The risks that matter most are consensus correctness and the bridge.
 | Signature size limits throughput | A post-quantum signature is many times larger than a classical one, so bandwidth and storage are the limit, not CPU | FN-DSA-512 at 789 bytes a transfer; compact blocks; 6-hour witness retention with archive offload; a 100-validator cap. Hash-based proof aggregation is research for going past about 5,000 transactions a second |
 | FN-DSA is used ahead of its final standard | FIPS 206 is a draft; the final version may differ | Scheme tags let a final-standard scheme be added beside the draft, and `RotateKey` lets accounts move. ML-DSA, a final standard, is accepted today |
 | A flaw in a lattice scheme | Both account schemes rest on lattice assumptions | Algorithm agility: a scheme can be added or retired by a network upgrade. A hash-based scheme as a non-lattice fallback is not in the specification and would be an addition |
-| The bridge is attacked | Bridges have been the largest source of losses in the industry, and locked coins stay under classical signatures | Its own threat model and audit; custody with time locks; no real value before that audit |
+| The bridge is attacked | Bridges have been the largest source of losses in the industry, and locked BTC stays under Bitcoin's classical signatures | Its own threat model and audit; custody with time locks; no real value before that audit |
 | A bug in a WebAssembly engine splits the network | Validators must compute identical results | Two engines run every test and must agree; fuzzing and differential tests |
 | The consensus engine is not maintained | The plan depends on Malachite | Its status is checked before adoption; HotStuff-2 implemented directly is the named fallback |
 | Too few independent validators | Decentralisation needs outside operators who see a reason to run a node | Modest hardware targets; role splitting across machines; operators recruited during the testnet |
