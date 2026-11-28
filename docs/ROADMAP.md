@@ -157,7 +157,7 @@ The wrapped asset is safe from the day it is wrapped. Protecting the originals b
 
 1. **Quantum-safe custody (STN-3).** M-of-N ML-DSA signers, proposals, time locks before large movements. It ships with contracts in phase 3 and is useful for any asset on Stein Chain, bridged or not.
 2. **Bridge design.** The lock contract on Ethereum and the measured cost of checking a post-quantum signature in it; the lock on Bitcoin; who must agree to a release, and how a faulty or dishonest party is detected and removed.
-3. **Light clients** for Bitcoin and Ethereum inside Stein Chain, so deposits are verified by validators and not asserted by an operator.
+3. **Deposit attestation.** Each validator watches Bitcoin and Ethereum with its own node and signs, with its post-quantum key, that a deposit is final. A deposit counts once enough of the validator set has signed. Stein Chain's own code verifies no classical signature.
 4. **A bridge on the testnet** with test assets, then an audit of its own.
 
 **Exit criteria**
@@ -165,6 +165,8 @@ The wrapped asset is safe from the day it is wrapped. Protecting the originals b
 - A written threat model for the bridge, reviewed externally, that states what a quantum attacker and a dishonest operator can each do.
 - Test BTC and test ETH wrapped and redeemed on the public testnet.
 - A separate external audit of the bridge before it holds real value.
+
+The bridge comes to the testnet in this phase, not when the testnet opens in phase 2. It would connect to Ethereum's and Bitcoin's own test networks.
 
 **Still to decide:** who operates the bridge and under what agreement, and whether the first version is a federation of signers or a design with less trust in operators. The specification still lists bridges as a non-goal for the first version, so it must be revised when this phase is designed.
 

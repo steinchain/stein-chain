@@ -56,6 +56,30 @@ and releases the original.
     key until they are spent, so the exposure is the short time a spend is in
     flight. That is hardening, not full protection: locked BTC is fully
     quantum-safe only when Bitcoin itself adopts post-quantum signatures.
+- **How a coin gets in and out.** The other chain does not change and
+  knows nothing of post-quantum signatures.
+  - *In:* the holder sends ETH or BTC to the bridge's lock on its own chain,
+    with an ordinary wallet, naming a Stein address. Each Stein validator
+    watches that chain with its own node and, once the deposit is final
+    there, signs with its post-quantum key that it happened. When enough of
+    the validator set has signed, Stein Chain creates the same amount of the
+    wrapped token in that account.
+  - *Out:* the holder burns the wrapped token on Stein Chain and names where
+    to be paid. Validators sign the release. On Ethereum the lock contract
+    checks those signatures itself and pays. On Bitcoin a group of signers
+    pays with ordinary Bitcoin keys, because Bitcoin can check nothing else.
+  - Stein Chain's own code verifies no classical signature at any step: what
+    happened on the other chain reaches it only as post-quantum attestations
+    from its validators.
+  - A chain with smart contracts follows the Ethereum pattern; one without
+    follows the Bitcoin pattern.
+- **A forged deposit is the other risk.** If the other chain's history
+  could be faked, the bridge could be made to create wrapped tokens with
+  nothing behind them. Validators watching with their own full nodes, and
+  waiting for deep finality, are the defence.
+- **On the testnet** the bridge would connect to Ethereum's and Bitcoin's
+  own test networks. It arrives with this part of the plan, after consensus
+  and contracts, not when the testnet opens.
 - **[decision]** Who must agree to a release, and who operates the bridge.
   Bridges have been the largest single source of losses in this industry;
   this part will be designed, reviewed and audited on its own before it
