@@ -111,8 +111,9 @@ agent behaving. The plan is for the chain itself to enforce them.
 
 This builds on smart accounts ([CONTRACTS.md](CONTRACTS.md) §11). The
 [stein-agent](https://github.com/steinchain/stein-agent) prototype shows the
-idea today with limits the agent's own software enforces; the plan is to move
-that enforcement into the chain.
+idea today with limits the agent's own software enforces, and two
+[demo agents](DEMO-AGENTS.md) in the Telegram bot show agents paying each
+other on chain; the plan is to move that enforcement into the chain.
 
 **[decision]** Whether agent authorisations are a native transaction type,
 as tokens and pools are, or a standard contract.

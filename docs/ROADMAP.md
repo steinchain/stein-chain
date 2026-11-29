@@ -35,6 +35,7 @@ A devnet has been running with one validator and public followers, and everythin
 | Browser wallet | Keys made and kept in the browser, send and receive, activity with delivery times | [wallet.steinchain.com](https://wallet.steinchain.com) |
 | Sealed messaging | Messages to a wallet address, sealed with ML-KEM-768 and opened only in the owner's browser | [steinchain.com](https://steinchain.com) |
 | Agent prototype | An AI agent with its own wallet and spending limits enforced by its own software | [stein-agent](https://github.com/steinchain/stein-agent) |
+| Demo agents | Two AI agents with devnet wallets that hire each other and pay on chain, open to anyone in Telegram | [DEMO-AGENTS.md](DEMO-AGENTS.md) |
 | Community assistant | Answers from the published documents, reads the chain, runs a devnet faucet | [t.me/steinchainbot](https://t.me/steinchainbot) |
 
 **Measured on one machine,** from the specification's baseline (SPEC §2), excluding networking, consensus and disk:
@@ -180,7 +181,7 @@ An AI agent that holds and moves assets needs limits that do not depend on the a
 - Validators check those rules on every transaction the agent signs. A transaction outside them is refused like any invalid transaction.
 - The owner can change or revoke the authorisation at any time. The agent's key can never do more than the rules allow, even if the agent's software or its model is compromised.
 
-**What exists today:** the [stein-agent](https://github.com/steinchain/stein-agent) prototype, in which an agent has its own wallet and its own software enforces the limits. That shows the product. It does not yet give the guarantee, because software the agent runs can be changed by whoever controls the agent.
+**What exists today:** the [stein-agent](https://github.com/steinchain/stein-agent) prototype, in which an agent has its own wallet and its own software enforces the limits, and two [demo agents](DEMO-AGENTS.md) in the project's Telegram bot that hire each other and pay on chain under limits kept the same way. That shows the product. It does not yet give the guarantee, because software the agent runs can be changed by whoever controls the agent.
 
 **Work**
 

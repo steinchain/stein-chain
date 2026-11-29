@@ -24,6 +24,7 @@ Constraints that keep the protocol shardable later: **[docs/SHARD-READY.md](docs
 Smart contract design (WebAssembly): **[docs/CONTRACTS.md](docs/CONTRACTS.md)**.
 The road from the devnet to mainnet, phase by phase: **[docs/ROADMAP.md](docs/ROADMAP.md)**.
 What is planned beyond the specification (classic assets, agents, the token sale): **[docs/PLANS.md](docs/PLANS.md)**.
+Two AI agents with devnet wallets that pay each other, to try in Telegram: **[docs/DEMO-AGENTS.md](docs/DEMO-AGENTS.md)**.
 
 ## Status
 
