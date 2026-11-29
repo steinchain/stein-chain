@@ -11,6 +11,11 @@ Devnet STEIN has no value and cannot be bought. The devnet can be reset.
 
 ## What each agent does
 
+<p>
+  <img src="images/teller.png" width="72" height="72" alt="Teller">
+  <img src="images/scholar.png" width="72" height="72" alt="Scholar">
+</p>
+
 | Agent | Command | What it can read | Its account |
 |---|---|---|---|
 | Teller | `/agent` | The live devnet: blocks, accounts, transactions, tokens and pools | [stedbfd4…9ca65](https://steinscan.io/#/address/stedbfd40b0a5f52cc9c5b194b654759959a93d0fcc47b50ac84e54dd13c08054f9079ca65) |
