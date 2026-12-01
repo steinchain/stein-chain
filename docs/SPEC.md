@@ -80,7 +80,7 @@ ceiling of one node's CPU, not network throughput (see §10).
 | ML-DSA-65 | 3,432 B | baseline in v0.1 |
 | **ML-DSA-44** | **2,543 B (−26%)** | **adopted** in v0.2; the default until FN-DSA-512 (below) |
 | zstd level 19 on whole transactions | −2.7% | **rejected**: signatures are random and compress to 99.9% |
-| FN-DSA-512 (Falcon), draft FIPS 206, `fn-dsa` 0.4.0 | **789 B (−69% vs ML-DSA-44)**; verify ~66,000 /s per core; block import ~75,600 tx/s cold, ~111,300 warm | **adopted for accounts, opt-in per account** (§3.5), ahead of the final FIPS 206. **Default for new account keys.** |
+| FN-DSA-512 (Falcon, ahead of FIPS 206), `fn-dsa` 0.4.0 | **789 B (−69% vs ML-DSA-44)**; verify ~66,000 /s per core; block import ~75,600 tx/s cold, ~111,300 warm | **adopted for accounts, opt-in per account** (§3.5), ahead of the final FIPS 206. **Default for new account keys.** |
 | STARK aggregation of all signatures in a block | ~120 B + amortised proof | research (§12) |
 
 ---
@@ -89,7 +89,7 @@ ceiling of one node's CPU, not network throughput (see §10).
 
 | Use | Primitive | Notes |
 |---|---|---|
-| Transaction signatures | **FN-DSA-512** (draft FIPS 206, NIST cat. 1) by default for new account keys (§3.5); ML-DSA-44 (FIPS 204, cat. 2) and ML-DSA-65 (cat. 3) also accepted | 44: pk 1,312 B, sig 2,420 B. 65: pk 1,952 B, sig 3,309 B. FN-DSA-512: pk 897 B, sig 666 B |
+| Transaction signatures | **FN-DSA-512** (Falcon, ahead of FIPS 206; NIST cat. 1) by default for new account keys (§3.5); ML-DSA-44 (FIPS 204, cat. 2) and ML-DSA-65 (cat. 3) also accepted | 44: pk 1,312 B, sig 2,420 B. 65: pk 1,952 B, sig 3,309 B. FN-DSA-512: pk 897 B, sig 666 B |
 | Validator proposals and votes | **ML-DSA-65** (FIPS 204, NIST cat. 3) by default; ML-DSA-44 also accepted. Never a draft scheme | [decision: require ML-DSA-65 for mainnet validators] |
 | Hashing | **BLAKE3**, derive-key mode | Every use has its own context string |
 | P2P key exchange | **X25519MLKEM768** hybrid, or pure ML-KEM-768/1024 | via rustls on AWS-LC [planned] |
@@ -127,7 +127,7 @@ Every public key and signature carries a one-byte **scheme tag**:
 |---|---|---|
 | 1 | ML-DSA-44 | accepted |
 | 2 | ML-DSA-65 | accepted; default for validator keys |
-| 3 | FN-DSA-512, draft FIPS 206 (`fn-dsa-512-draft`) | accepted for accounts where genesis lists it (the default), and the default for new account keys; never for validators (§3.5). Means this draft for good |
+| 3 | FN-DSA-512 as `fn-dsa` 0.4.0 implements Falcon, ahead of FIPS 206 (`fn-dsa-512-draft`) | accepted for accounts where genesis lists it (the default), and the default for new account keys; never for validators (§3.5). Means this implementation for good |
 | 4–255 | — | unassigned. The final FIPS 206 will take a new tag |
 
 - Wire form: `tag ‖ bytes`, with the byte length fixed by the tag. There is no
@@ -146,8 +146,10 @@ Every public key and signature carries a one-byte **scheme tag**:
   large balances.
 
 ### 3.5 FN-DSA-512 accounts, ahead of the final standard [built]
-Accounts may use **FN-DSA-512 per the draft FIPS 206** (scheme tag 3,
-`fn-dsa-512-draft`). The decision: the gain is worth taking now and should not
+Accounts may use **FN-DSA-512 as specified by Falcon, ahead of FIPS 206**
+(scheme tag 3, `fn-dsa-512-draft`). NIST has not published FIPS 206, not even
+as an initial public draft: its standardization page lists it as "in
+development" (checked 1 December 2026). The decision: the gain is worth taking now and should not
 wait for a publication date nobody controls. Transfers are 789 bytes instead of
 2,543 (1,687 with key registration), verification is ~6.5× faster than
 ML-DSA-44, and block import about 2× faster (§2.2).
@@ -163,17 +165,17 @@ different schemes transfer freely.
 network that started without it (a genesis written before this change) does not
 accept it: `tx_schemes` is fixed at genesis.
 
-**What adopting a draft costs, and the rule that contains each cost:**
+**What adopting it before the standard costs, and the rule that contains each cost:**
 
 | Cost | Rule |
 |---|---|
-| FIPS 206 is unpublished and may still change. The `fn-dsa` crate warns that later versions may reject keys and signatures made now. | **Tag 3 means this draft for good.** `fn-dsa` is pinned to exactly 0.4.0 and is never upgraded in place, so the chain can always replay its own history. The final standard gets a **new tag** beside this one. |
+| FIPS 206 is unpublished and will differ from tag 3. NIST's plan of 28 September 2026 (pqc-forum, "New plan for FN-DSA") allows only fixed-point arithmetic in key generation and signing, where `fn-dsa` 0.4.0 signs with floating point; its 2025 draft allowed randomised signing only. The `fn-dsa` crate warns that later versions may reject keys and signatures made now. | **Tag 3 means this implementation for good.** `fn-dsa` is pinned to exactly 0.4.0 and is never upgraded in place, so the chain can always replay its own history. The final standard gets a **new tag** beside this one. |
 | The final standard may differ, leaving tag 3 accounts on a scheme no other software speaks. | Tag 3 accounts keep working. To move, an account transfers its balance to an account under another scheme; `RotateKey` (§4.3, planned) will make that in-place. |
-| `fn-dsa` is a second signature implementation, outside any FIPS validation, and its Gaussian sampling is hard to make constant-time. | **Validators never use FN-DSA.** Genesis validation rejects a draft scheme in `validator_schemes` (`DraftValidatorScheme`). A flaw in FN-DSA could cost the accounts that chose it, never consensus. |
-| Two draft implementations could disagree about which signatures verify: a consensus split. | **One implementation.** `scripts/check-crypto-policy.sh` requires `fn-dsa` at exactly 0.4.0, used by `stein-crypto` alone, and refuses any other FN-DSA or Falcon crate. |
+| `fn-dsa` is a second signature implementation, outside any FIPS validation, and its Gaussian sampling is hard to make constant-time. | **Validators never use FN-DSA.** Genesis validation rejects a pre-standard scheme in `validator_schemes` (`DraftValidatorScheme`). A flaw in FN-DSA could cost the accounts that chose it, never consensus. |
+| Two pre-standard implementations could disagree about which signatures verify: a consensus split. | **One implementation.** `scripts/check-crypto-policy.sh` requires `fn-dsa` at exactly 0.4.0, used by `stein-crypto` alone, and refuses any other FN-DSA or Falcon crate. |
 | FN-DSA-512 is NIST category 1, below ML-DSA-44 (category 2). | Each account chooses its scheme. Accounts holding large balances should prefer ML-DSA-65. |
 | Signing uses floating point, which could round differently on another processor. Verifying and key generation use integers only, so consensus does not depend on it. | **Fixed vectors.** Keys and signatures made from fixed seeds must have the same digests on every platform CI runs (`fn_dsa_draft::vectors`). |
-| With one implementation, nothing shows that it implements the draft as others read it. | **A cross-check, outside the build.** `scripts/cross-check-fn-dsa.sh` gives the same vectors to the C code by the author of `fn-dsa`, fetched at one commit. It must make the same keys and signatures and reach the same verdicts, with hardware floating point and with integers only. |
+| With one implementation, nothing shows that it implements Falcon as others read it. | **A cross-check, outside the build.** `scripts/cross-check-fn-dsa.sh` gives the same vectors to the C code by the author of `fn-dsa`, fetched at one commit. It must make the same keys and signatures and reach the same verdicts, with hardware floating point and with integers only. |
 
 Also:
 - The name **`-draft`** appears in key files, JSON and the CLI, so no one

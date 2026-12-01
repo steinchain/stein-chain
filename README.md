@@ -1,13 +1,13 @@
 # Stein Chain
 
 A post-quantum layer-1 blockchain. Native token: **STEIN**. Every signature on
-chain is ML-DSA (FIPS 204) or FN-DSA (draft FIPS 206); every block is
+chain is ML-DSA (FIPS 204) or FN-DSA (Falcon, ahead of FIPS 206); every block is
 re-verified by every node.
 
 - **ML-DSA** (FIPS 204) signatures via AWS-LC: ML-DSA-44
   (2,543-byte transfers) and ML-DSA-65. Keys and signatures carry a scheme
   tag, so schemes can be added without a format change.
-- **FN-DSA-512** (draft FIPS 206) is the default for new account keys:
+- **FN-DSA-512** (Falcon, ahead of FIPS 206, which NIST has not yet published) is the default for new account keys:
   789-byte transfers. Adopted ahead of the final standard; validators stay on
   ML-DSA (ML-DSA-65 by default), and any account may choose ML-DSA instead.
   See SPEC §3.5.
@@ -62,7 +62,7 @@ cargo build --release
 ./target/release/stein status
 ```
 
-New keys are FN-DSA-512 (draft FIPS 206, SPEC §3.5). For an ML-DSA account:
+New keys are FN-DSA-512 (ahead of FIPS 206, SPEC §3.5). For an ML-DSA account:
 
 ```sh
 ./target/release/stein keygen --scheme ml-dsa-65 --out carol.seed

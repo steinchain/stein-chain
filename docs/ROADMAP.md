@@ -209,7 +209,7 @@ Mainnet launches only after the testnet has run decentralised for a sustained pe
 - Reproducible builds of the validator binary, so any operator can confirm the binary matches the source.
 - Multi-region load tests at the launch target, with the results published.
 - A genesis ceremony with the initial validator set.
-- The final FIPS 206 standard for FN-DSA, if published by then, added as a new scheme that accounts can rotate to. Accounts use the draft today, and the scheme tag system exists so this is an addition, not a migration.
+- The final FIPS 206 standard for FN-DSA, if published by then, added as a new scheme that accounts can rotate to. Accounts use FN-DSA ahead of the standard today, and the scheme tag system exists so this is an addition, not a migration.
 
 **Reliability targets** (SPEC §11)
 
@@ -244,7 +244,7 @@ The risks that matter most are consensus correctness and the bridge.
 | --- | --- | --- |
 | A consensus bug that finalises conflicting blocks | Consensus is the hardest code on the roadmap and none of it exists | Simulation and a formal model built before the protocol code; two audits; a long public testnet |
 | Signature size limits throughput | A post-quantum signature is many times larger than a classical one, so bandwidth and storage are the limit, not CPU | FN-DSA-512 at 789 bytes a transfer; compact blocks; 6-hour witness retention with archive offload; a 100-validator cap. Hash-based proof aggregation is research for going past about 5,000 transactions a second |
-| FN-DSA is used ahead of its final standard | FIPS 206 is a draft; the final version may differ | Scheme tags let a final-standard scheme be added beside the draft, and `RotateKey` lets accounts move. ML-DSA, a final standard, is accepted today |
+| FN-DSA is used ahead of its final standard | FIPS 206 is not yet published, even as a draft, and NIST's announced plan (fixed-point arithmetic only) means it will differ from what accounts use today | Scheme tags let a final-standard scheme be added beside the current one, and `RotateKey` lets accounts move. ML-DSA, a final standard, is accepted today |
 | A flaw in a lattice scheme | Both account schemes rest on lattice assumptions | Algorithm agility: a scheme can be added or retired by a network upgrade. A hash-based scheme as a non-lattice fallback is not in the specification and would be an addition |
 | The bridge is attacked | Bridges have been the largest source of losses in the industry, and locked BTC stays under Bitcoin's classical signatures | Its own threat model and audit; custody with time locks; no real value before that audit |
 | A bug in a WebAssembly engine splits the network | Validators must compute identical results | Two engines run every test and must agree; fuzzing and differential tests |

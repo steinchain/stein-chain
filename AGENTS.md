@@ -49,7 +49,7 @@ Stein Chain is a post-quantum layer-1 blockchain (token: STEIN). Read before cha
 
 ## Rules of the codebase
 
-- **Post-quantum only.** No classical signature or key exchange, no second ML-DSA implementation. FN-DSA-512 per the draft FIPS 206 is accepted for account keys (SPEC §3.5), never for validators. It has one implementation, `fn-dsa` pinned to exactly 0.4.0 and used by stein-crypto alone: never upgrade it in place, because scheme tag 3 means this draft for good and the chain must replay its own history. The final standard gets a new tag. `scripts/check-crypto-policy.sh` enforces it.
+- **Post-quantum only.** No classical signature or key exchange, no second ML-DSA implementation. FN-DSA-512, ahead of FIPS 206, is accepted for account keys (SPEC §3.5), never for validators. It has one implementation, `fn-dsa` pinned to exactly 0.4.0 and used by stein-crypto alone: never upgrade it in place, because scheme tag 3 means this implementation for good and the chain must replay its own history. The final standard gets a new tag. `scripts/check-crypto-policy.sh` enforces it.
 - **Consensus code never panics and never wraps.** Use checked arithmetic; clippy's `arithmetic_side_effects` is on. `unsafe_code` is forbidden.
 - **Everything hashed or signed is Borsh-encoded**, with a BLAKE3 derive-key context of its own.
 - **Validators verify everything.** Never take a proposer's claim on trust; a block without witnesses is rejected.
