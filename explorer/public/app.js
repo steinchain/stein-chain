@@ -145,7 +145,7 @@ function copyBtn(text) {
 function schemePill(scheme) {
   if (!scheme) return h("span", { class: "pill", title: "Signature pruned after finality" }, "pruned");
   const draft = scheme.includes("draft");
-  return h("span", { class: draft ? "pill warn" : "pill info", title: draft ? "Post-quantum signature per the draft FIPS 206" : "FIPS 204 post-quantum signature" }, scheme);
+  return h("span", { class: draft ? "pill warn" : "pill info", title: draft ? "Post-quantum signature: FN-DSA as specified by Falcon, ahead of FIPS 206" : "FIPS 204 post-quantum signature" }, scheme);
 }
 function returned(tx) { return Boolean(tx.outcome && tx.outcome.result === "refunded"); }
 function statusPill(tx) {
@@ -372,7 +372,7 @@ function renderHome(app) {
       h("h1", {}, "The Stein Chain Explorer"),
       heroSearch(),
       h("div", { class: "hero-note" }, "Post-quantum: every signature is ",
-        h("span", { class: "chip" }, "ML-DSA · FIPS 204"), " or ", h("span", { class: "chip" }, "FN-DSA · draft FIPS 206"), ", and every block is re-verified by every node."))),
+        h("span", { class: "chip" }, "ML-DSA · FIPS 204"), " or ", h("span", { class: "chip" }, "FN-DSA · ahead of FIPS 206"), ", and every block is re-verified by every node."))),
     h("div", { class: "wrap overlap" },
       h("section", { id: "overview", class: "card overview" }),
       h("div", { class: "two" },
