@@ -92,17 +92,18 @@ through asynchronous messages, not synchronous calls into other accounts' state.
 
 | Invariant | Status | Where | Action |
 |---|---|---|---|
-| I-1 | **Gap (small)** | `stein-state` `apply`: credits use `checked_add` and can return `Overflow` | Enforce **total supply < 2¹²⁷** at genesis and in any future issuance. Then no balance plus credit can overflow, and the credit path cannot fail. Keep `checked_add` as a defensive assertion. |
+| I-1 | **Closed** | Genesis rejects a total supply of 2¹²⁷ or more (`GenesisError::SupplyTooLarge`), and token issuance is held below the same bound, so no balance plus credit can overflow | Any future issuance must keep below 2¹²⁷. `checked_add` stays as a defensive assertion. |
 | I-2 | Compliant | `Action::Transfer` reads sender only; recipient credit is blind | Keep for every new action |
 | I-3 | Compliant | Nonce and key registry are per account. `proposer_for(height)` is consensus-wide, which is correct with one consensus. | — |
 | I-4 | **Gap (planned anyway)** | State root is an RFC 6962 tree split by **count**, so address-prefix ranges are not subtrees | Phase 2 Jellyfish Merkle Tree **must be keyed by address nibbles** (radix-16), making each prefix range a subtree. Recorded as a hard requirement on the phase 2 work. |
 | I-5 | Compliant | `TxBody::id` covers the body only; witnesses are verified per transaction | — |
-| I-6 | **Gap (design)** | Every transaction credits the proposer's account | Before mainnet: fees go to a per-block fee pool (burned base fee plus tips), distributed to validators once per epoch. This also fits the planned EIP-1559-style burn (SPEC §4.4). |
-| I-7 | **Gap (small)** | `BlockHeader` and `Transaction` have no version field | Add `version: u8` to the header and transaction before testnet genesis. |
-| I-8 | n/a yet | RPC and CLI | RPC responses include `"shard_id": 0` once the format is next touched; steinscan models it from the start. |
+| I-6 | **Closed** | Fees are credited to the fee pool, a system account (`stein_types::fee_pool()`), and paid out to validators by voting power every `epoch_blocks`; no transaction credits the proposer (SPEC §4.4) | A burned base fee plus tips remains a mainnet decision; it fits the fee pool as built. |
+| I-7 | **Closed** | `BlockHeader` and the transaction body carry `version: u8`; unknown versions are refused (`BlockError::UnsupportedVersion`, `TxError::UnsupportedVersion`) | — |
+| I-8 | **Closed** | RPC `/status` and block views include `"shard_id": 0` | steinscan models it from the start. |
 
-None of the gaps is costly. Closing them before **testnet genesis** costs a few
-hours. Closing them after mainnet would take hard forks.
+Only I-4 remains open, and it is part of the phase 2 state-tree work. Closing it
+before **testnet genesis** is cheap; closing it after mainnet would take a hard
+fork.
 
 ### 3.1 Review: tokens and liquidity pools (SPEC §4.6, §4.7)
 

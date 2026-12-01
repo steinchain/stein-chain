@@ -539,7 +539,7 @@ These are placeholders. The project owner should set them, with legal advice.
 | Ticker / decimals | STEIN / 9 | — |
 | Genesis supply | 1,000,000,000 (faucet) | Total supply, allocation, vesting |
 | Issuance | none | Staking rewards (e.g. tapering inflation) vs fixed supply |
-| Fee policy | 100% to proposer | Burn base fee + tip |
+| Fee policy | Fee pool, paid out to validators by voting power every `epoch_blocks` (3,600); no transaction credits the proposer (§4.4) | Mainnet fee market: burn base fee + tip (recommended, §4.4) |
 | Min. validator stake | — | — |
 
 > Issuing and distributing a token can be a regulated activity (in Australia,

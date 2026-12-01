@@ -224,7 +224,7 @@ Mainnet launches only after the testnet has run decentralised for a sustained pe
 | A sale timed with mainnet | Intended |
 | Total supply, allocation, vesting | Not decided |
 | Issuance: staking rewards or fixed supply | Not decided |
-| Fee policy: all to the proposer, or a burned base fee plus a tip | Not decided; the devnet pays all fees to the proposer |
+| Mainnet fee market: a burned base fee plus a tip, or not | Not decided. On the devnet, fees go to a fee pool that pays validators by voting power every 3,600 blocks |
 | Minimum validator stake | Not decided |
 | Sale structure, price, eligibility, dates, selling entity | Not decided |
 
