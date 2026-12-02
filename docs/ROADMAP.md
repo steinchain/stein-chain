@@ -11,7 +11,7 @@ The road to mainnet has six phases, and the order is fixed by what depends on wh
 1. **Operational hardening** of the devnet: backups, alerts, an upgrade rule, key rotation.
 2. **Consensus and a public testnet:** many validators, run by more than one operator, with final blocks in about 2 seconds.
 3. **Smart contracts** in WebAssembly, and the token, multisig and event standards on them.
-4. **Classic assets:** BTC and ETH wrapped and held on Stein Chain under post-quantum keys, with multi-key custody.
+4. **Classic assets:** BNB and BEP-20 tokens first, then ETH and BTC, wrapped and held on Stein Chain under post-quantum keys, with multi-key custody.
 5. **Agents with accounts:** spending limits for AI agents that validators enforce.
 6. **Audits and mainnet,** with a token sale timed to the launch.
 
@@ -141,33 +141,34 @@ Contracts are WebAssembly, and the design is written and its main decisions were
 
 ## Phase 4: classic assets
 
-Holders of BTC and ETH wrap them: they lock the coins on their own chain and receive the same amount as a token on Stein Chain, which moves only under post-quantum signatures and can sit in multi-key custody. Both are planned and neither is designed in detail ([PLANS.md](PLANS.md) §1).
+Holders of BNB, BEP-20 tokens, ETH and BTC wrap them: they lock the coins on their own chain and receive the same amount as a token on Stein Chain, which moves only under post-quantum signatures and can sit in multi-key custody. BNB Chain comes first. All are planned and none is designed in detail ([PLANS.md](PLANS.md) §1).
 
 **What it protects, stated exactly**
 
 |  | Protected |
 | --- | --- |
 | The wrapped asset on Stein Chain | Yes. Ownership and every transfer need a post-quantum signature, so breaking ECDSA does not take it from its holder |
+| BNB and BEP-20 tokens locked on BNB Chain | By design, as for ETH: BNB Smart Chain runs the Ethereum Virtual Machine, so the lock is a contract that releases only on a post-quantum signature from Stein Chain. BNB Chain's own consensus is outside anyone else's control, and the cost of checking such a signature in a contract has to be measured |
 | The ETH locked on Ethereum | By design, yes: the lock is a contract that releases only on a post-quantum signature from Stein Chain, so no classical key guards it. Ethereum's own consensus is outside anyone else's control, and the cost of checking such a signature in a contract has to be measured |
 | The BTC locked on Bitcoin | Partly. Bitcoin cannot check a post-quantum signature today. The lock uses addresses that are never reused and show no public key until they are spent, which leaves a short exposure at each spend. It is fully protected only when Bitcoin itself adds post-quantum signatures |
 | Coins that are not wrapped | No. A separate chain cannot change how another chain checks signatures |
 
-The wrapped asset is safe from the day it is wrapped. Protecting the originals behind it is the bridge's design problem, further along for Ethereum than for Bitcoin, and the roadmap treats it as design work, not a solved one.
+The wrapped asset is safe from the day it is wrapped. Protecting the originals behind it is the bridge's design problem, further along for BNB Chain and Ethereum than for Bitcoin, and the roadmap treats it as design work, not a solved one.
 
 **Work**
 
 1. **Quantum-safe custody (STN-3).** M-of-N ML-DSA signers, proposals, time locks before large movements. It ships with contracts in phase 3 and is useful for any asset on Stein Chain, bridged or not.
-2. **Bridge design.** The lock contract on Ethereum and the measured cost of checking a post-quantum signature in it; the lock on Bitcoin; who must agree to a release, and how a faulty or dishonest party is detected and removed.
-3. **Deposit attestation.** Each validator watches Bitcoin and Ethereum with its own node and signs, with its post-quantum key, that a deposit is final. A deposit counts once enough of the validator set has signed. Stein Chain's own code verifies no classical signature.
+2. **Bridge design.** The lock contract on BNB Chain first, then Ethereum, and the measured cost of checking a post-quantum signature in it; the lock on Bitcoin; who must agree to a release, and how a faulty or dishonest party is detected and removed.
+3. **Deposit attestation.** Each validator watches BNB Chain, Ethereum and Bitcoin with its own node and signs, with its post-quantum key, that a deposit is final. A deposit counts once enough of the validator set has signed. Stein Chain's own code verifies no classical signature.
 4. **A bridge on the testnet** with test assets, then an audit of its own.
 
 **Exit criteria**
 
 - A written threat model for the bridge, reviewed externally, that states what a quantum attacker and a dishonest operator can each do.
-- Test BTC and test ETH wrapped and redeemed on the public testnet.
+- Test BNB first, then test ETH and test BTC, wrapped and redeemed on the public testnet.
 - A separate external audit of the bridge before it holds real value.
 
-The bridge comes to the testnet in this phase, not when the testnet opens in phase 2. It would connect to Ethereum's and Bitcoin's own test networks.
+The bridge comes to the testnet in this phase, not when the testnet opens in phase 2. It would connect to BNB Chain's test network first, then Ethereum's and Bitcoin's.
 
 **Still to decide:** who operates the bridge and under what agreement, and whether the first version is a federation of signers or a design with less trust in operators. The specification still lists bridges as a non-goal for the first version, so it must be revised when this phase is designed.
 

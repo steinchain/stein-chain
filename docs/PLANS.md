@@ -1,6 +1,6 @@
 # Stein Chain: what is planned
 
-*Draft, 28 November 2026.*
+*Draft, 28 November 2026; BNB Chain first added 3 December 2026.*
 
 This document describes directions the project intends to take that are not
 in the protocol specification yet. **Nothing here is built.** Each part says
@@ -18,10 +18,11 @@ implemented; **[decision]** = open question for the project owner.
 
 ---
 
-## 1. Classic assets: Bitcoin, Ether and others [planned]
+## 1. Classic assets: BNB, Bitcoin, Ether and others [planned]
 
-Bitcoin and Ethereum secure ownership with ECDSA (and, for Bitcoin, Schnorr)
-signatures, which a large enough quantum computer could break. Stein Chain
+BNB Chain, Bitcoin and Ethereum secure ownership with ECDSA (and, for
+Bitcoin, Schnorr) signatures, which a large enough quantum computer could
+break. Stein Chain
 intends to give holders of those assets two things.
 
 ### 1.1 What Stein Chain can and cannot protect
@@ -35,8 +36,8 @@ signature.
 
 ### 1.2 Wrapped assets [planned]
 
-A holder locks BTC or ETH on its own chain and receives the same amount as a
-token on Stein Chain. On Stein Chain that token moves, trades in pools and is
+A holder locks BNB, a BEP-20 token, BTC or ETH on its own chain and receives
+the same amount as a token on Stein Chain. On Stein Chain that token moves, trades in pools and is
 held under ML-DSA or FN-DSA keys like any other. Redeeming burns the token
 and releases the original.
 
@@ -73,12 +74,17 @@ and releases the original.
     from its validators.
   - A chain with smart contracts follows the Ethereum pattern; one without
     follows the Bitcoin pattern.
+- **BNB Chain first.** The first wrapped assets are intended to come from BNB
+  Chain: BNB and BEP-20 tokens. BNB Smart Chain runs the Ethereum Virtual
+  Machine, so its lock follows the Ethereum pattern: a contract that releases
+  only on a post-quantum signature from Stein Chain, whose gas cost must be
+  measured before it is promised. Ether and Bitcoin follow, in that order.
 - **A forged deposit is the other risk.** If the other chain's history
   could be faked, the bridge could be made to create wrapped tokens with
   nothing behind them. Validators watching with their own full nodes, and
   waiting for deep finality, are the defence.
-- **On the testnet** the bridge would connect to Ethereum's and Bitcoin's
-  own test networks. It arrives with this part of the plan, after consensus
+- **On the testnet** the bridge would connect to BNB Chain's test network
+  first, then Ethereum's and Bitcoin's. It arrives with this part of the plan, after consensus
   and contracts, not when the testnet opens.
 - **[decision]** Who must agree to a release, and who operates the bridge.
   Bridges have been the largest single source of losses in this industry;
